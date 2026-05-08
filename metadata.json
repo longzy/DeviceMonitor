@@ -1,0 +1,6 @@
+{
+  "name": "Device Health Monitor",
+  "description": "Equipment Health Monitoring Platform with real-time sensor data and interactive 3D view",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -11,11 +11,14 @@ import { VitalCard } from './components/VitalCard';
 import { DeviceVisualizer } from './components/DeviceVisualizer';
 import { SensorMetricsPanel } from './components/SensorMetricsPanel';
 import { TrendChart } from './components/TrendChart';
+import { SensorManagement } from './components/SensorManagement';
 import { mockDevices } from './data';
 
 export default function App() {
-  const [activeDeviceId, setActiveDeviceId] = useState(mockDevices[0].id);
-  const activeDevice = mockDevices.find(d => d.id === activeDeviceId) || mockDevices[0];
+  const [activeMenu, setActiveMenu] = useState('monitor');
+  const [devices, setDevices] = useState(mockDevices);
+  const [activeDeviceId, setActiveDeviceId] = useState(devices[0].id);
+  const activeDevice = devices.find(d => d.id === activeDeviceId) || devices[0];
   
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
@@ -69,43 +72,56 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-full bg-zinc-50 overflow-hidden font-sans text-zinc-900 leading-relaxed selection:bg-blue-100 selection:text-blue-900">
-      <Sidebar />
+      <Sidebar activeMenu={activeMenu} onMenuChange={setActiveMenu} />
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         <TopHeader deviceName={activeDevice.name} />
         
         <main className="flex-1 overflow-auto p-4 flex flex-col gap-4 w-full">
-          <DeviceHeader 
-            device={activeDevice} 
-            devices={mockDevices}
-            onSwitchDevice={(id) => setActiveDeviceId(id)}
-          />
-          
-          <div className="flex gap-4 overflow-x-auto pb-1 shrink-0 scrollbar-hide">
-             {activeDevice.vitals.map(vital => (
-               <VitalCard key={vital.id} vital={vital} />
-             ))}
-          </div>
+          {activeMenu === 'monitor' ? (
+            <>
+              <DeviceHeader 
+                device={activeDevice} 
+                devices={devices}
+                onSwitchDevice={(id) => setActiveDeviceId(id)}
+              />
+              
+              <div className="flex gap-4 overflow-x-auto pb-1 shrink-0 scrollbar-hide">
+                 {activeDevice.vitals.map(vital => (
+                   <VitalCard key={vital.id} vital={vital} />
+                 ))}
+              </div>
 
-          <div className="flex gap-4 flex-1">
-             <div className="flex flex-col gap-4 flex-1">
-               <DeviceVisualizer 
-                 device={activeDevice} 
-                 selectedSensor={activeSensor}
-                 onSelectSensor={(s) => setSelectedSensorId(s ? s.id : null)}
-                 activeChannelId={activeChannelId}
-                 onSelectChannel={(id) => setActiveChannelId(id)}
-               />
-               <TrendChart 
-                 sensor={activeSensor} 
-                 activeChannelId={activeChannelId} 
-                 onSelectChannel={(id) => setActiveChannelId(id)} 
-               />
-             </div>
-             <SensorMetricsPanel 
-               sensor={activeSensor} 
-               activeChannelId={activeChannelId} 
-             />
-          </div>
+              <div className="flex gap-4 flex-1">
+                 <div className="flex flex-col gap-4 flex-1">
+                   <DeviceVisualizer 
+                     device={activeDevice} 
+                     selectedSensor={activeSensor}
+                     onSelectSensor={(s) => setSelectedSensorId(s ? s.id : null)}
+                     activeChannelId={activeChannelId}
+                     onSelectChannel={(id) => setActiveChannelId(id)}
+                   />
+                   <TrendChart 
+                     sensor={activeSensor} 
+                     activeChannelId={activeChannelId} 
+                     onSelectChannel={(id) => setActiveChannelId(id)} 
+                   />
+                 </div>
+                 <SensorMetricsPanel 
+                   sensor={activeSensor} 
+                   activeChannelId={activeChannelId} 
+                 />
+              </div>
+            </>
+          ) : (
+            <SensorManagement 
+              device={activeDevice} 
+              devices={devices}
+              onSwitchDevice={(id) => setActiveDeviceId(id)}
+              onSave={(updated) => {
+                setDevices(devices.map(d => d.id === updated.id ? updated : d));
+              }}
+            />
+          )}
         </main>
       </div>
     </div>

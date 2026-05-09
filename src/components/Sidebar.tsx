@@ -1,9 +1,16 @@
-import { MonitorDot, Factory } from 'lucide-react';
+import { MonitorDot, Factory, MapPin } from 'lucide-react';
 import { cn } from '../lib/utils';
 
-export function Sidebar() {
+export function Sidebar({ 
+  activeMenu, 
+  onMenuChange 
+}: { 
+  activeMenu: string; 
+  onMenuChange: (menu: string) => void; 
+}) {
   const menus = [
-    { icon: <MonitorDot className="w-5 h-5" />, label: '设备监控', active: true },
+    { id: 'monitor', icon: <MonitorDot className="w-5 h-5" />, label: '设备监控' },
+    { id: 'sensors', icon: <MapPin className="w-5 h-5" />, label: '测点管理' },
   ];
 
   return (
@@ -12,11 +19,15 @@ export function Sidebar() {
         <Factory className="w-6 h-6" />
       </div>
       <nav className="flex-1 flex flex-col gap-4 w-full px-2">
-        {menus.map((item, idx) => (
+        {menus.map((item) => (
           <button
-            key={idx}
+            key={item.id}
+            onClick={() => onMenuChange(item.id)}
             className={cn(
-              "flex flex-col items-center justify-center py-3 rounded-lg gap-1.5 transition-all text-blue-600 bg-blue-50"
+              "flex flex-col items-center justify-center py-3 rounded-lg gap-1.5 transition-all outline-none",
+              activeMenu === item.id 
+                ? "text-blue-600 bg-blue-50 font-medium" 
+                : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50"
             )}
           >
             {item.icon}

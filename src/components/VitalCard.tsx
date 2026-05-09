@@ -39,7 +39,11 @@ export const VitalCard: React.FC<{ vital: DeviceVital }> = ({ vital }) => {
         </div>
       </div>
       
-      <div className="mt-2 flex flex-col gap-1 w-full">
+      <div className="mt-2 flex flex-col gap-1.5 w-full">
+        <div className="flex justify-between text-[10px] font-medium text-zinc-400">
+          <span>{vital.min}</span>
+          <span>{vital.max}</span>
+        </div>
         <div className="w-full h-1.5">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart layout="vertical" data={[{ name: 'Progress', value: percent }]} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
@@ -55,10 +59,6 @@ export const VitalCard: React.FC<{ vital: DeviceVital }> = ({ vital }) => {
               />
             </BarChart>
           </ResponsiveContainer>
-        </div>
-        <div className="flex justify-between text-[10px] font-medium text-zinc-400 mt-0.5">
-          <span>{vital.min}</span>
-          <span>{vital.max}</span>
         </div>
       </div>
     </div>

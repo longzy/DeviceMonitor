@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import { DeviceData, SensorPoint } from '../types';
 import { cn } from '../lib/utils';
-import { Maximize2, RotateCcw, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function DeviceVisualizer({
   device,
@@ -16,6 +16,53 @@ export function DeviceVisualizer({
   activeChannelId?: string | null;
   onSelectChannel?: (id: string) => void;
 }) {
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleZoomIn = () => setScale(s => Math.min(s + 0.25, 3));
+  const handleZoomOut = () => setScale(s => Math.max(s - 0.25, 0.5));
+  const handleResetZoom = () => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  };
+
+  React.useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.deltaY < 0) {
+        handleZoomIn();
+      } else {
+        handleZoomOut();
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    dragStartRef.current = { x: e.clientX - offset.x, y: e.clientY - offset.y };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    setOffset({
+      x: e.clientX - dragStartRef.current.x,
+      y: e.clientY - dragStartRef.current.y
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
   const handlePrevSensor = () => {
     if (!device.sensors.length) return;
     if (!selectedSensor) {
@@ -44,20 +91,20 @@ export function DeviceVisualizer({
         <h2 className="font-semibold text-zinc-800">设备 3D 视图与测点阵列</h2>
         
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-0.5 p-0.5 bg-zinc-100/80 rounded-lg border border-transparent">
+          <div className="flex items-center gap-0.5 p-0.5 bg-zinc-100/80 rounded-lg border border-transparent h-8">
             <button 
               onClick={handlePrevSensor}
-              className="px-1 py-1.5 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm"
+              className="p-1 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm aspect-square flex items-center justify-center"
               title="切换上一个测点"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="text-xs font-medium text-zinc-500 px-0 min-w-[36px] text-center select-none tabular-nums">
+            <div className="text-xs font-medium text-zinc-500 min-w-[36px] text-center select-none tabular-nums flex items-center justify-center h-full">
               {selectedSensor ? `${device.sensors.findIndex(s => s.id === selectedSensor.id) + 1} / ${device.sensors.length}` : '-/-'}
             </div>
             <button 
               onClick={handleNextSensor}
-              className="px-1 py-1.5 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm"
+              className="p-1 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm aspect-square flex items-center justify-center"
               title="切换下一个测点"
             >
               <ChevronRight className="w-4 h-4" />
@@ -66,27 +113,85 @@ export function DeviceVisualizer({
 
           <div className="w-px h-4 bg-zinc-200" />
 
-          <div className="flex items-center gap-1 p-0.5 bg-zinc-100/80 rounded-lg border border-transparent">
-            <button className="p-1.5 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm"><RotateCcw className="w-4 h-4" /></button>
-            <button className="p-1.5 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm"><ZoomIn className="w-4 h-4" /></button>
-            <button className="p-1.5 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm"><Maximize2 className="w-4 h-4" /></button>
+          <div className="flex items-center gap-0.5 p-0.5 bg-zinc-100/80 rounded-lg border border-transparent h-8">
+            <button onClick={handleZoomOut} className="p-1 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm aspect-square flex items-center justify-center" title="缩小"><Minus className="w-4 h-4" /></button>
+            <button onClick={handleResetZoom} className="text-[11px] font-medium text-zinc-600 hover:text-zinc-900 cursor-pointer min-w-[36px] text-center select-none tabular-nums transition-colors flex items-center justify-center h-full" title="重置缩放">
+              {Math.round(scale * 100)}%
+            </button>
+            <button onClick={handleZoomIn} className="p-1 text-zinc-500 hover:text-zinc-800 hover:bg-white rounded-md transition-all hover:shadow-sm aspect-square flex items-center justify-center" title="放大"><Plus className="w-4 h-4" /></button>
           </div>
         </div>
       </div>
       
-      <div className="relative flex-1 bg-zinc-50 overflow-hidden" onClick={() => onSelectSensor(null)}>
+      <div 
+        ref={containerRef}
+        className="relative flex-1 bg-zinc-50 overflow-hidden" 
+        onClick={() => onSelectSensor(null)}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+      >
         {/* Grid pattern background */}
-        <div className="absolute inset-0 bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:24px_24px] opacity-70"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(#e4e4e7_1px,transparent_1px)] [background-size:24px_24px] opacity-70 pointer-events-none"></div>
 
-        {/* Machine image mock */}
-        <div 
-          className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none"
+        {/* Scalable & Pannable Container */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-transform duration-75"
+          style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
         >
-           <img 
-              src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800" 
-              alt="Machine" 
-              className="max-w-full max-h-full object-contain mix-blend-multiply opacity-90 rounded-xl"
-            />
+          {/* Machine image mock */}
+          <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none">
+             <img 
+                src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800" 
+                alt="Machine" 
+                className="max-w-full max-h-full object-contain mix-blend-multiply opacity-90 rounded-xl pointer-events-none"
+                draggable="false"
+              />
+          </div>
+
+          {/* Sensor Markers */}
+          {device.sensors.map((sensor) => {
+            const isSelected = sensor.id === selectedSensor?.id;
+            const statusConfig = {
+              normal: { dot: 'bg-emerald-500', border: 'border-emerald-300 bg-white text-emerald-600', selBorder: 'border-emerald-500 bg-emerald-50 text-emerald-700' },
+              warning: { dot: 'bg-amber-500', border: 'border-amber-300 bg-white text-amber-600', selBorder: 'border-amber-500 bg-amber-50 text-amber-700' },
+              error: { dot: 'bg-red-500', border: 'border-red-300 bg-white text-red-600', selBorder: 'border-red-500 bg-red-50 text-red-700' },
+              offline: { dot: 'bg-zinc-400', border: 'border-zinc-300 bg-white text-zinc-600', selBorder: 'border-zinc-400 bg-zinc-50 text-zinc-700' },
+            };
+            const conf = statusConfig[sensor.status];
+
+            return (
+              <div
+                key={sensor.id}
+                className={cn(
+                  "absolute z-20 group -translate-x-1/2 -translate-y-1/2 transition-all duration-300 pointer-events-auto",
+                  selectedSensor ? (isSelected ? "z-30" : "opacity-40 hover:opacity-100 z-10") : "hover:z-30 z-20"
+                )}
+                style={{ left: `${sensor.position.x}%`, top: `${sensor.position.y}%` }}
+              >
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectSensor(isSelected ? null : sensor);
+                  }}
+                  className={cn(
+                    "relative flex items-center justify-center pl-1.5 pr-3 py-1.5 cursor-pointer transition-all duration-300 border rounded-md shadow-sm",
+                    isSelected ? 'z-30 shadow-md scale-105 ring-2 ring-blue-500/20' : 'hover:scale-110 hover:shadow-lg',
+                    isSelected ? conf.selBorder : conf.border
+                  )}
+                >
+                  {/* Dot */}
+                  <div className={cn("absolute -left-1.5 w-3 h-3 rounded-full border-2 border-white", conf.dot)} />
+                  <div className="flex flex-col items-start ml-2 text-left">
+                    <span className={cn("font-medium text-sm leading-tight tracking-tight", isSelected ? 'text-inherit' : conf.border.split(' ').find(c => c.startsWith('text-')))}>{sensor.name}</span>
+                    <span className="text-[10px] text-zinc-500 leading-tight mt-0.5">{sensor.label}</span>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         {/* Selected Sensor Channels Panel */}
@@ -127,48 +232,6 @@ export function DeviceVisualizer({
             </div>
           </div>
         )}
-
-        {/* Sensor Markers */}
-        {device.sensors.map((sensor) => {
-          const isSelected = sensor.id === selectedSensor?.id;
-          const statusConfig = {
-            normal: { dot: 'bg-emerald-500', border: 'border-emerald-300 bg-white text-emerald-600', selBorder: 'border-emerald-500 bg-emerald-50 text-emerald-700' },
-            warning: { dot: 'bg-amber-500', border: 'border-amber-300 bg-white text-amber-600', selBorder: 'border-amber-500 bg-amber-50 text-amber-700' },
-            error: { dot: 'bg-red-500', border: 'border-red-300 bg-white text-red-600', selBorder: 'border-red-500 bg-red-50 text-red-700' },
-            offline: { dot: 'bg-zinc-400', border: 'border-zinc-300 bg-white text-zinc-600', selBorder: 'border-zinc-400 bg-zinc-50 text-zinc-700' },
-          };
-          const conf = statusConfig[sensor.status];
-
-          return (
-            <div
-              key={sensor.id}
-              className={cn(
-                "absolute z-20 group -translate-x-1/2 -translate-y-1/2 transition-all duration-300",
-                selectedSensor ? (isSelected ? "z-30" : "opacity-40 hover:opacity-100 z-10") : "hover:z-30 z-20"
-              )}
-              style={{ left: `${sensor.position.x}%`, top: `${sensor.position.y}%` }}
-            >
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectSensor(isSelected ? null : sensor);
-                }}
-                className={cn(
-                  "relative flex items-center justify-center pl-1.5 pr-3 py-1.5 cursor-pointer transition-all duration-300 border rounded-md shadow-sm",
-                  isSelected ? 'z-30 shadow-md scale-105 ring-2 ring-blue-500/20' : 'hover:scale-110 hover:shadow-lg',
-                  isSelected ? conf.selBorder : conf.border
-                )}
-              >
-                {/* Dot */}
-                <div className={cn("absolute -left-1.5 w-3 h-3 rounded-full border-2 border-white", conf.dot)} />
-                <div className="flex flex-col items-start ml-2 text-left">
-                  <span className={cn("font-medium text-sm leading-tight tracking-tight", isSelected ? 'text-inherit' : conf.border.split(' ').find(c => c.startsWith('text-')))}>{sensor.name}</span>
-                  <span className="text-[10px] text-zinc-500 leading-tight mt-0.5">{sensor.label}</span>
-                </div>
-              </button>
-            </div>
-          );
-        })}
 
         {/* Legend */}
         <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur rounded-sm px-3 py-2 flex items-center gap-4 text-xs border border-zinc-200 z-20">

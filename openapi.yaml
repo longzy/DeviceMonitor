@@ -1,0 +1,193 @@
+openapi: 3.0.3
+info:
+  title: Device Monitor API
+  version: 1.0.0
+paths:
+  /devices:
+    get:
+      summary: Get all devices
+      operationId: getDevices
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+  /devices/{id}:
+    get:
+      summary: Get device by id
+      operationId: getDeviceById
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+  /alarms:
+    get:
+      summary: Get all alarms
+      operationId: getAlarms
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alarm'
+components:
+  schemas:
+    Device:
+      type: object
+      required:
+        - id
+        - name
+        - location
+        - healthScore
+        - onlineStatus
+        - runningStatus
+        - team
+        - vitals
+        - sensors
+        - profile
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        healthScore:
+          type: number
+        onlineStatus:
+          type: string
+          enum: [online, offline]
+        runningStatus:
+          type: string
+        team:
+          type: string
+        vitals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vital'
+        sensors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sensor'
+        profile:
+          type: object
+          properties:
+            model:
+              type: string
+            installDate:
+              type: string
+            workshop:
+              type: string
+            sensorCount:
+              type: number
+            pointCount:
+              type: number
+            anomalies30d:
+              type: number
+    Vital:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        value:
+          type: number
+        unit:
+          type: string
+        min:
+          type: number
+        max:
+          type: number
+        iconType:
+          type: string
+    Sensor:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        label:
+          type: string
+        position:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+        status:
+          type: string
+          enum: [normal, warning, error, offline]
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+    Channel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        value:
+          type: number
+        unit:
+          type: string
+        status:
+          type: string
+        warningThreshold:
+          type: number
+        errorThreshold:
+          type: number
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              time:
+                type: string
+              value:
+                type: number
+    Alarm:
+      type: object
+      properties:
+        id:
+          type: string
+        time:
+          type: string
+        deviceId:
+          type: string
+        deviceName:
+          type: string
+        workshop:
+          type: string
+        sensorName:
+          type: string
+        level:
+          type: string
+          enum: [error, warning, info]
+        content:
+          type: string
+        team:
+          type: string
+        status:
+          type: string
+          enum: [unconfirmed, assigned, processing, recovered, confirmed]

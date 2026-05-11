@@ -1,4 +1,4 @@
-import { DeviceData, AlarmData } from './types';
+import { DeviceData, AlarmData } from '../types';
 
 export const mockAlarms: AlarmData[] = [
   {

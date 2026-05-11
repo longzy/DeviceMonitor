@@ -57,7 +57,7 @@ export function SensorManagement({
         position: { x, y },
         status: 'normal',
         channels: [
-          { id: 'ch1', name: '振动波形', status: 'normal', history: [] }
+          { id: 'ch1', name: '振动波形', status: 'normal', value: 0, unit: '', history: [] }
         ]
       };
       

@@ -4,15 +4,15 @@ import { VitalCard } from './VitalCard';
 import { DeviceVisualizer } from './DeviceVisualizer';
 import { SensorMetricsPanel } from './SensorMetricsPanel';
 import { TrendChart } from './TrendChart';
-import { Device, Sensor } from '../../types';
+import { DeviceData, SensorPoint } from '../../types';
 
 export function DeviceMonitor({ 
   device,
   devices,
   onSwitchDevice 
 }: { 
-  device: Device;
-  devices: Device[];
+  device: DeviceData;
+  devices: DeviceData[];
   onSwitchDevice: (id: string) => void;
 }) {
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);

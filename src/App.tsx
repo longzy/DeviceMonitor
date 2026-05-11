@@ -12,16 +12,38 @@ import { DeviceVisualizer } from './components/DeviceVisualizer';
 import { SensorMetricsPanel } from './components/SensorMetricsPanel';
 import { TrendChart } from './components/TrendChart';
 import { SensorManagement } from './components/SensorManagement';
-import { mockDevices } from './data';
+import { AlarmManagement } from './components/AlarmManagement';
+import { Login } from './components/Login';
+import { mockDevices, mockAlarms } from './data';
 
 export default function App() {
-  const [activeMenu, setActiveMenu] = useState('monitor');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activeMenu, setActiveMenu] = useState(() => {
+    const hash = window.location.hash.replace('#', '');
+    return ['monitor', 'alarms', 'sensors'].includes(hash) ? hash : 'monitor';
+  });
   const [devices, setDevices] = useState(mockDevices);
+  const [alarms, setAlarms] = useState(mockAlarms);
   const [activeDeviceId, setActiveDeviceId] = useState(devices[0].id);
   const activeDevice = devices.find(d => d.id === activeDeviceId) || devices[0];
   
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.location.hash = activeMenu;
+  }, [activeMenu]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (['monitor', 'alarms', 'sensors'].includes(hash)) {
+        setActiveMenu(hash);
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     if (selectedSensorId && !activeDevice.sensors.find(s => s.id === selectedSensorId)) {
@@ -70,13 +92,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeSensor, activeChannelId]);
 
+  if (!isLoggedIn) {
+    return <Login onLogin={() => setIsLoggedIn(true)} />;
+  }
+
   return (
     <div className="flex h-screen w-full bg-zinc-50 overflow-hidden font-sans text-zinc-900 leading-relaxed selection:bg-blue-100 selection:text-blue-900">
       <Sidebar activeMenu={activeMenu} onMenuChange={setActiveMenu} />
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        <TopHeader deviceName={activeDevice.name} />
+        <TopHeader 
+          deviceName={activeDevice.name} 
+          activeMenu={activeMenu} 
+          onLogout={() => setIsLoggedIn(false)}
+        />
         
-        <main className="flex-1 overflow-auto p-4 flex flex-col gap-4 w-full">
+        <main className="flex-1 overflow-auto p-4 flex flex-col gap-4 w-full h-full bg-zinc-50 border-t border-zinc-100 shadow-inner">
           {activeMenu === 'monitor' ? (
             <>
               <DeviceHeader 
@@ -112,7 +142,9 @@ export default function App() {
                  />
               </div>
             </>
-          ) : (
+          ) : activeMenu === 'alarms' ? (
+            <AlarmManagement alarms={alarms} devices={devices} />
+          ) : activeMenu === 'sensors' ? (
             <SensorManagement 
               device={activeDevice} 
               devices={devices}
@@ -121,7 +153,7 @@ export default function App() {
                 setDevices(devices.map(d => d.id === updated.id ? updated : d));
               }}
             />
-          )}
+          ) : null}
         </main>
       </div>
     </div>

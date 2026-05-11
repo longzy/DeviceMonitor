@@ -19,13 +19,28 @@ export function SensorManagement({
   const [isPlacing, setIsPlacing] = useState(false);
   const [editingSensorId, setEditingSensorId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [editLabel, setEditLabel] = useState('');
+  const [imageUrl, setImageUrl] = useState(device.imageUrl || "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800");
+  const [isEditingImage, setIsEditingImage] = useState(false);
+  const [editImageUrl, setEditImageUrl] = useState('');
   
   const imageRef = useRef<HTMLImageElement>(null);
   
   useEffect(() => {
     setSensors(device.sensors);
+    setImageUrl(device.imageUrl || "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800");
     setSelectedSensorId(null);
-  }, [device.id]);
+  }, [device.id, device.sensors, device.imageUrl]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isPlacing) {
+        setIsPlacing(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlacing]);
 
   const handleImageClick = (e: React.MouseEvent) => {
     if (!isPlacing) return;
@@ -126,6 +141,7 @@ export function SensorManagement({
               onDoubleClick={() => {
                 setEditingSensorId(sensor.id);
                 setEditName(sensor.name);
+                setEditLabel(sensor.label || '');
               }}
               className={cn(
                 "flex items-center justify-between p-2 rounded-md cursor-pointer transition-all border border-transparent",
@@ -136,51 +152,84 @@ export function SensorManagement({
             >
               <div className="flex flex-col flex-1 min-w-0 mr-2">
                 {editingSensorId === sensor.id ? (
-                  <input
-                    autoFocus
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    onBlur={() => {
-                      if (editName.trim()) {
-                        setSensors(sensors.map(s => s.id === sensor.id ? { ...s, name: editName.trim() } : s));
-                      }
-                      setEditingSensorId(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        if (editName.trim()) {
-                            setSensors(sensors.map(s => s.id === sensor.id ? { ...s, name: editName.trim() } : s));
-                        }
-                        setEditingSensorId(null);
-                      }
-                    }}
-                    className="text-sm font-medium text-zinc-900 bg-white border border-blue-300 rounded px-1 py-0.5 outline-none focus:ring-2 focus:ring-blue-500/20 w-full"
-                  />
+                  <div className="flex flex-col gap-1.5 w-full bg-white p-2 rounded-md shadow-sm border border-blue-200" onClick={e => e.stopPropagation()}>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-zinc-500 font-medium">测点名称</label>
+                      <input
+                        autoFocus
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            setSensors(sensors.map(s => s.id === sensor.id ? { ...s, name: editName.trim() || s.name, label: editLabel.trim() } : s));
+                            setEditingSensorId(null);
+                          }
+                        }}
+                        className="text-sm font-medium text-zinc-900 bg-white border border-zinc-200 rounded px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 w-full"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[10px] text-zinc-500 font-medium">子标签 (可选)</label>
+                      <input
+                        value={editLabel}
+                        onChange={(e) => setEditLabel(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            setSensors(sensors.map(s => s.id === sensor.id ? { ...s, name: editName.trim() || s.name, label: editLabel.trim() } : s));
+                            setEditingSensorId(null);
+                          }
+                        }}
+                        className="text-xs text-zinc-600 bg-white border border-zinc-200 rounded px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 w-full"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1 justify-end">
+                      <button 
+                        onClick={() => setEditingSensorId(null)}
+                        className="text-xs text-zinc-500 hover:text-zinc-700 px-2 py-1 rounded-md hover:bg-zinc-100 transition-colors"
+                      >
+                        取消
+                      </button>
+                      <button 
+                        onClick={() => {
+                          setSensors(sensors.map(s => s.id === sensor.id ? { ...s, name: editName.trim() || s.name, label: editLabel.trim() } : s));
+                          setEditingSensorId(null);
+                        }}
+                        className="text-xs text-white bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded-md transition-colors"
+                      >
+                        确定
+                      </button>
+                    </div>
+                  </div>
                 ) : (
-                  <span className="text-sm font-medium text-zinc-700 truncate" title="双击重命名">{sensor.name}</span>
+                  <>
+                    <span className="text-sm font-medium text-zinc-700 truncate" title="双击编辑">{sensor.name}</span>
+                    <span className="text-[10px] text-zinc-400 truncate">{sensor.label || '-'}</span>
+                  </>
                 )}
-                <span className="text-[10px] text-zinc-400">{sensor.label}</span>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button 
-                  onClick={(e) => { 
-                    e.stopPropagation(); 
-                    setEditingSensorId(sensor.id);
-                    setEditName(sensor.name);
-                  }}
-                  className="p-1 text-zinc-400 hover:text-blue-600 rounded"
-                  title="重命名测点"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); handleDelete(sensor.id); }}
-                  className="p-1 text-zinc-400 hover:text-red-500 rounded"
-                  title="删除测点"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              {editingSensorId !== sensor.id && (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button 
+                    onClick={(e) => { 
+                      e.stopPropagation(); 
+                      setEditingSensorId(sensor.id);
+                      setEditName(sensor.name);
+                      setEditLabel(sensor.label || '');
+                    }}
+                    className="p-1 text-zinc-400 hover:text-blue-600 rounded"
+                    title="编辑测点"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); handleDelete(sensor.id); }}
+                    className="p-1 text-zinc-400 hover:text-red-500 rounded"
+                    title="删除测点"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           ))}
           {sensors.length === 0 && (
@@ -194,13 +243,55 @@ export function SensorManagement({
       {/* Editor & Viewer */}
       <div className="flex-1 bg-white rounded-sm border border-zinc-200 flex flex-col overflow-hidden">
         <div className="p-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ImageIcon className="w-4 h-4 text-zinc-500" />
-            <span className="font-semibold text-zinc-800">底图设备配置</span>
+          <div className="flex items-center gap-2 flex-1 max-w-[500px]">
+            <ImageIcon className="w-4 h-4 text-zinc-500 shrink-0" />
+            
+            {isEditingImage ? (
+              <div className="flex items-center gap-2 flex-1">
+                <input
+                  type="text"
+                  value={editImageUrl}
+                  onChange={(e) => setEditImageUrl(e.target.value)}
+                  placeholder="输入图像 URL (例如 https://...)"
+                  className="flex-1 text-sm bg-white border border-zinc-300 rounded-md px-2 py-1 outline-none focus:ring-2 focus:ring-blue-500/20"
+                />
+                <button
+                  onClick={() => {
+                    if (editImageUrl.trim()) {
+                      setImageUrl(editImageUrl.trim());
+                    }
+                    setIsEditingImage(false);
+                  }}
+                  className="text-xs font-medium text-white bg-zinc-800 hover:bg-zinc-900 px-2 py-1.5 rounded-md transition-colors"
+                >
+                  确认
+                </button>
+                <button
+                  onClick={() => setIsEditingImage(false)}
+                  className="text-xs font-medium text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-2 py-1.5 rounded-md transition-colors"
+                >
+                  取消
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 flex-1 w-full overflow-hidden">
+                <span className="font-semibold text-zinc-800 shrink-0">底图设备配置</span>
+                <span className="text-xs text-zinc-400 truncate max-w-[200px]" title={imageUrl}>{imageUrl}</span>
+                <button 
+                  onClick={() => {
+                    setEditImageUrl(imageUrl);
+                    setIsEditingImage(true);
+                  }}
+                  className="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline shrink-0"
+                >
+                  更换底图
+                </button>
+              </div>
+            )}
           </div>
           <button 
-            onClick={() => onSave({ ...device, sensors })}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
+            onClick={() => onSave({ ...device, sensors, imageUrl })}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors shrink-0 ml-4"
           >
             <Save className="w-4 h-4" />
             <span>保存配置</span>
@@ -220,7 +311,7 @@ export function SensorManagement({
           <div className="relative shadow-lg border border-zinc-200 rounded-lg bg-white overflow-hidden max-w-full max-h-full aspect-video">
             <img 
               ref={imageRef}
-              src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800" 
+              src={imageUrl} 
               alt="Device base"
               className={cn(
                 "w-full h-full object-cover",

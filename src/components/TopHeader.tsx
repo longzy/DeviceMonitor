@@ -1,18 +1,49 @@
-import { RefreshCw, Clock } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { RefreshCw, Clock, LogOut, User } from 'lucide-react';
 
-export function TopHeader({ deviceName }: { deviceName: string }) {
+export function TopHeader({ 
+  deviceName,
+  activeMenu,
+  onLogout
+}: { 
+  deviceName: string;
+  activeMenu: string;
+  onLogout: () => void;
+}) {
   // Use a fixed time for demo 
   const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   
+  const menuMap: Record<string, string> = {
+    monitor: '设备监控',
+    alarms: '告警管理',
+    sensors: '测点管理'
+  };
+
   return (
-    <header className="h-14 bg-white border-b border-zinc-200 flex items-center justify-between px-6 z-10 shrink-0">
+    <header className="relative h-14 bg-white border-b border-zinc-200 flex items-center justify-between px-6 z-50 shrink-0">
       <div className="flex items-center gap-3">
-        <h1 className="text-base font-semibold text-zinc-800">实时健康监控</h1>
+        <h1 className="text-base font-semibold text-zinc-800">设备健康监控平台</h1>
         <div className="w-px h-4 bg-zinc-300 mx-1" />
         <div className="flex items-center text-sm">
-          <span className="text-zinc-500">设备级视角</span>
-          <span className="mx-2 text-zinc-300">/</span>
-          <span className="text-blue-600 font-medium">{deviceName}</span>
+          <span className="text-zinc-500">{menuMap[activeMenu] || '设备监控'}</span>
+          {activeMenu === 'monitor' && (
+            <>
+              <span className="mx-2 text-zinc-300">/</span>
+              <span className="text-blue-600 font-medium">{deviceName}</span>
+            </>
+          )}
         </div>
       </div>
       
@@ -25,6 +56,30 @@ export function TopHeader({ deviceName }: { deviceName: string }) {
           <RefreshCw className="w-3.5 h-3.5" />
           <span>刷新</span>
         </button>
+        <div className="w-px h-4 bg-zinc-300 mx-2" />
+        <div className="relative" ref={dropdownRef}>
+          <button 
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="flex items-center gap-2 hover:bg-zinc-50 p-1 pr-2 rounded-md transition-colors"
+          >
+            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center border border-blue-200">
+              <User className="w-4 h-4" />
+            </div>
+            <span className="font-medium text-zinc-700">Admin</span>
+          </button>
+          
+          {showDropdown && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-zinc-200 py-1 z-50">
+              <button
+                onClick={onLogout}
+                className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                退出登录
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

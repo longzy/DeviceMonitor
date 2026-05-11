@@ -107,6 +107,12 @@ export function DeviceHeader({
           <span className="text-xs text-zinc-500 mb-1">运行状态</span>
           <span className="text-sm font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-100">{device.runningStatus}</span>
         </div>
+        <div className="w-px bg-zinc-200" />
+        
+        <div className="flex flex-col justify-center px-4">
+          <span className="text-xs text-zinc-500 mb-1">责任班组</span>
+          <span className="text-sm font-semibold text-zinc-800">{device.team}</span>
+        </div>
       </div>
     </div>
   );

@@ -38,6 +38,19 @@ export interface DeviceVital {
   iconType: 'power' | 'speed' | 'temp' | 'vibration' | 'current' | 'pressure';
 }
 
+export interface AlarmData {
+  id: string;
+  time: string;
+  deviceId: string;
+  deviceName: string;
+  workshop: string;
+  sensorName: string;
+  level: 'error' | 'warning' | 'info';
+  content: string;
+  team: string;
+  status: 'unconfirmed' | 'assigned' | 'processing' | 'recovered' | 'confirmed';
+}
+
 export interface DeviceData {
   id: string;
   name: string;
@@ -59,4 +72,5 @@ export interface DeviceData {
     pointCount: number;
     anomalies30d: number;
   };
+  imageUrl?: string;
 }

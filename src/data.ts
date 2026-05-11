@@ -1,4 +1,55 @@
-import { DeviceData } from './types';
+import { DeviceData, AlarmData } from './types';
+
+export const mockAlarms: AlarmData[] = [
+  {
+    id: 'a1',
+    time: '14:18',
+    deviceId: 'dev-001',
+    deviceName: '1#加工中心',
+    workshop: '动力总成车间',
+    sensorName: 'S-01 X轴振动',
+    level: 'error',
+    content: '1#加工中心主轴振动报警',
+    team: '机械点检班',
+    status: 'processing'
+  },
+  {
+    id: 'a2',
+    time: '13:46',
+    deviceId: 'dev-003',
+    deviceName: '空压机',
+    workshop: '动力车间',
+    sensorName: 'V-04 轴承振动',
+    level: 'error',
+    content: '空压机轴承振动报警',
+    team: '设备保障班',
+    status: 'unconfirmed'
+  },
+  {
+    id: 'a3',
+    time: '12:06',
+    deviceId: 'dev-004',
+    deviceName: '3#加工中心',
+    workshop: '动力总成车间',
+    sensorName: 'T-02 主轴温升',
+    level: 'warning',
+    content: '3#加工中心主轴温升预警',
+    team: '机械点检班',
+    status: 'assigned'
+  },
+  {
+    id: 'a4',
+    time: '10:52',
+    deviceId: 'dev-005',
+    deviceName: '焊装机器人 R12',
+    workshop: '焊装车间',
+    sensorName: 'E-03 电机电流',
+    level: 'warning',
+    content: '焊装机器人 R12 电流预警',
+    team: '机器人班组',
+    status: 'recovered'
+  }
+];
 
 function generateHistory(baseValue: number, variance: number, trend: 'up' | 'down' | 'flat' = 'flat') {
   const history = [];
@@ -22,7 +73,7 @@ export const mockDevices: DeviceData[] = [
     healthScore: 76,
     onlineStatus: 'online',
     runningStatus: '运行中',
-    team: '',
+    team: '机加工三班',
     profile: {
       model: 'G520',
       installDate: '2022-08-16',
@@ -113,7 +164,7 @@ export const mockDevices: DeviceData[] = [
     healthScore: 92,
     onlineStatus: 'online',
     runningStatus: '运行中',
-    team: '',
+    team: '机加工一班',
     profile: {
       model: 'CTX beta 1250',
       installDate: '2023-01-10',

@@ -1,4 +1,4 @@
-import { MonitorDot, Factory, MapPin } from 'lucide-react';
+import { MonitorDot, Factory, MapPin, Bell } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export function Sidebar({ 
@@ -10,6 +10,7 @@ export function Sidebar({
 }) {
   const menus = [
     { id: 'monitor', icon: <MonitorDot className="w-5 h-5" />, label: '设备监控' },
+    { id: 'alarms', icon: <Bell className="w-5 h-5" />, label: '告警管理' },
     { id: 'sensors', icon: <MapPin className="w-5 h-5" />, label: '测点管理' },
   ];
 

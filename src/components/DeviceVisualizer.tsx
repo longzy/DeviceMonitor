@@ -144,7 +144,7 @@ export function DeviceVisualizer({
           {/* Machine image mock */}
           <div className="absolute inset-0 flex items-center justify-center p-8 pointer-events-none">
              <img 
-                src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800" 
+                src={device.imageUrl || "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800"} 
                 alt="Machine" 
                 className="max-w-full max-h-full object-contain mix-blend-multiply opacity-90 rounded-xl pointer-events-none"
                 draggable="false"

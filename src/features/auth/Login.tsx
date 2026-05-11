@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Factory, Lock, User, ArrowRight, Activity } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '../../lib/utils';
 
 export function Login({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState('');

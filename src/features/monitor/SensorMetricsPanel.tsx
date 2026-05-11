@@ -1,7 +1,7 @@
 import React from 'react';
-import { SensorPoint } from '../types';
+import { SensorPoint } from '../../types';
 import { GaugeChart } from './GaugeChart';
-import { cn } from '../lib/utils';
+import { cn } from '../../lib/utils';
 import { ShieldAlert, Info } from 'lucide-react';
 
 export function SensorMetricsPanel({ 

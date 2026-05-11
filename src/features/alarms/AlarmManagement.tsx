@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Calendar, ChevronDown, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { AlarmData, DeviceData } from '../types';
-import { cn } from '../lib/utils';
+import { AlarmData, DeviceData } from '../../types';
+import { cn } from '../../lib/utils';
 
 export function AlarmManagement({
   alarms,

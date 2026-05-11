@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { DeviceData, SensorPoint } from '../types';
-import { cn } from '../lib/utils';
+import { DeviceData, SensorPoint } from '../../types';
+import { cn } from '../../lib/utils';
 import { Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function DeviceVisualizer({

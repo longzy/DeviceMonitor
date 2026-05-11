@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { SensorPoint } from '../types';
-import { cn } from '../lib/utils';
+import { SensorPoint } from '../../types';
+import { cn } from '../../lib/utils';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
 export function TrendChart({ 

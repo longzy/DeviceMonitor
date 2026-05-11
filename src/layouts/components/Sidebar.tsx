@@ -1,13 +1,13 @@
 import { MonitorDot, Factory, MapPin, Bell } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { useNavigate } from 'react-router-dom';
+import { cn } from '../../lib/utils';
 
 export function Sidebar({ 
   activeMenu, 
-  onMenuChange 
 }: { 
   activeMenu: string; 
-  onMenuChange: (menu: string) => void; 
 }) {
+  const navigate = useNavigate();
   const menus = [
     { id: 'monitor', icon: <MonitorDot className="w-5 h-5" />, label: '设备监控' },
     { id: 'alarms', icon: <Bell className="w-5 h-5" />, label: '告警管理' },
@@ -23,7 +23,7 @@ export function Sidebar({
         {menus.map((item) => (
           <button
             key={item.id}
-            onClick={() => onMenuChange(item.id)}
+            onClick={() => navigate(`/${item.id}`)}
             className={cn(
               "flex flex-col items-center justify-center py-3 rounded-lg gap-1.5 transition-all outline-none",
               activeMenu === item.id 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { DeviceData } from '../types';
+import { DeviceData } from '../../types';
 
 export function DeviceProfile({ device }: { device: DeviceData }) {
   return (

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Server, ChevronDown, CheckCircle2 } from 'lucide-react';
-import { DeviceData } from '../types';
+import { DeviceData } from '../../types';
 
 export function DeviceHeader({ 
   device, 

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { DeviceData, SensorPoint } from '../types';
+import { DeviceData, SensorPoint } from '../../types';
 import { Plus, Settings2, GripHorizontal, ImageIcon, Save, Trash2, Pencil, ChevronDown } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '../../lib/utils';
 
 export function SensorManagement({ 
   device, 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Activity, Power, Settings, Thermometer, Wind, Zap } from 'lucide-react';
-import { DeviceVital } from '../types';
+import { DeviceVital } from '../../types';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
 const Icons = {

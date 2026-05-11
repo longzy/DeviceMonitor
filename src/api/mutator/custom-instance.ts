@@ -1,5 +1,5 @@
 import { AxiosRequestConfig } from 'axios';
-import { mockDevices, mockAlarms } from '../../data/mockData';
+import { mockDevices, mockAlarms } from '@/src/shared/constants/mockData';
 
 // We implement the mock locally in the custom mutator to satisfy the OpenAPI requirement
 // but we just return the local mock data instead of setting up MSW and interceptors.

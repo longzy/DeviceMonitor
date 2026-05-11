@@ -54,7 +54,7 @@ export const VitalCard: React.FC<{ vital: DeviceVital }> = ({ vital }) => {
                 fill={percent > 80 ? '#ef4444' : '#10b981'} 
                 barSize={6} 
                 radius={[3, 3, 3, 3]} 
-                background={{ fill: '#e4e4e7', radius: [3, 3, 3, 3] }} 
+                background={{ fill: '#e4e4e7', radius: 3 }} 
                 isAnimationActive={false}
               />
             </BarChart>

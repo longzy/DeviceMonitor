@@ -1,26 +1,36 @@
 import { AxiosRequestConfig } from 'axios';
+import { apiClient } from '../api-client';
 import { mockDevices, mockAlarms } from '@/src/shared/constants/mockData';
 
-// We implement the mock locally in the custom mutator to satisfy the OpenAPI requirement
-// but we just return the local mock data instead of setting up MSW and interceptors.
-export const customAxios = <T>(config: AxiosRequestConfig): Promise<T> => {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (config.url === '/devices') {
-        resolve(mockDevices as any);
-      } else if (config.url?.startsWith('/devices/')) {
-        const id = config.url.split('/')[2];
-        const device = mockDevices.find(d => d.id === id);
-        if (device) resolve(device as any);
-        else reject(new Error('Device not found'));
-      } else if (config.url === '/alarms') {
-        resolve(mockAlarms as any);
-      } else {
-        reject(new Error('Not found'));
-      }
-    }, 300);
-  });
+// 自定义 Axios 实例（用于 Orval 自动生成代码的底层调用）
+export const customAxios = async <T>(config: AxiosRequestConfig): Promise<T> => {
+  // --- 临时 Mock 拦截逻辑开始 ---
+  // 由于本地没有真实后端（vite.config.ts 代理的 8080 端口不存在），
+  // 这里我们拦截特定的路由并返回 Mock 数据，保证页面正常运行。
+  // 注意：如果你配置了 MSW 或有真实后端，你可以把这段 if 逻辑删掉。
+  if (import.meta.env.DEV) {
+    if (config.url === '/devices') {
+      return new Promise((resolve) => setTimeout(() => resolve(mockDevices as any as T), 300));
+    } else if (config.url?.startsWith('/devices/')) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          const id = config.url!.split('/')[2];
+          const device = mockDevices.find((d) => d.id === id);
+          if (device) resolve(device as any as T);
+          else reject(new Error('Device not found'));
+        }, 300);
+      });
+    } else if (config.url === '/alarms') {
+      return new Promise((resolve) => setTimeout(() => resolve(mockAlarms as any as T), 300));
+    }
+  }
+  // --- 临时 Mock 拦截逻辑结束 ---
+
+  // 正常情况下，底层的请求都会走这里，并经过 api-client.ts 定义的全局拦截器
+  const promise = apiClient(config).then((response) => response.data);
+  return promise;
 };
 
 export default customAxios;
+
 

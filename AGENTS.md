@@ -18,6 +18,8 @@
   - 纯 Tailwind 使用、无障碍访问 (a11y)、动画、类名合并。
 - [6. 工作流、提示词与 AI 生成规则](./docs/WORKFLOW_RULES.md)
   - 禁止的操作、文件生成提示、重构原则。
+- [7. API 代码生成与 Mock 规范](./docs/API_GENERATION.md)
+  - src/api/ 目录作用、OpenAPI 代码自动生成工作流。
 
 *重要提示：AI 代理在此仓库中创建或重构代码时，必须遵循这些链接的指南。*
 

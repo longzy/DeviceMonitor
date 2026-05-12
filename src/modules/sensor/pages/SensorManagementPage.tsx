@@ -18,7 +18,7 @@ export function SensorManagementPage() {
   const [editingSensorId, setEditingSensorId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editLabel, setEditLabel] = useState('');
-  const [imageUrl, setImageUrl] = useState(device.imageUrl || "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800");
+  const [imageUrl, setImageUrl] = useState(device.imageUrl || "/images/csm_G320.jpg");
   const [isEditingImage, setIsEditingImage] = useState(false);
   const [editImageUrl, setEditImageUrl] = useState('');
   
@@ -26,7 +26,7 @@ export function SensorManagementPage() {
   
   useEffect(() => {
     setSensors(device.sensors);
-    setImageUrl(device.imageUrl || "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200&h=800");
+    setImageUrl(device.imageUrl || "/images/csm_G320.jpg");
     setSelectedSensorId(null);
   }, [device.id, device.sensors, device.imageUrl]);
 

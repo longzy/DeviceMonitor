@@ -20,6 +20,7 @@ export default defineConfig(({mode}) => {
         '/api': {
           target: 'http://localhost:8080',
           changeOrigin: true,
+          ws: true,
         },
       },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

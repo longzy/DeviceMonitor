@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { SensorPoint } from '@/src/shared/types';
 import { cn } from '@/src/shared/utils/utils';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import ReactECharts from 'echarts-for-react';
 
 export function TrendChart({ 
   sensor,
@@ -13,6 +13,79 @@ export function TrendChart({
   onSelectChannel: (id: string) => void;
 }) {
   const activeChannel = sensor?.channels.find(c => c.id === activeChannelId) || sensor?.channels[0];
+
+  const option = useMemo(() => {
+    if (!activeChannel) return {};
+    
+    // threshold lines
+    const markLines: any[] = [];
+    if (activeChannel.warningThreshold) {
+      markLines.push({
+        yAxis: activeChannel.warningThreshold,
+        lineStyle: { type: 'dashed', color: '#d97706' },
+        label: { formatter: `预警 ${activeChannel.warningThreshold}`, position: 'insideEndTop', color: '#d97706', fontSize: 10 }
+      });
+    }
+    if (activeChannel.errorThreshold) {
+      markLines.push({
+        yAxis: activeChannel.errorThreshold,
+        lineStyle: { type: 'dashed', color: '#dc2626' },
+        label: { formatter: `报警 ${activeChannel.errorThreshold}`, position: 'insideEndTop', color: '#dc2626', fontSize: 10 }
+      });
+    }
+
+    return {
+      grid: {
+        top: 25,
+        right: 15,
+        bottom: 20,
+        left: 40,
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'line', lineStyle: { color: '#e4e4e7', width: 2 } },
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        borderColor: '#e4e4e7',
+        textStyle: { color: '#27272a', fontSize: 12 },
+        padding: [8, 12],
+        extraCssText: 'box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); border-radius: 8px;'
+      },
+      xAxis: {
+        type: 'category',
+        data: activeChannel.history.map(item => item.time),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: '#a1a1aa', fontSize: 10, margin: 12 }
+      },
+      yAxis: {
+        type: 'value',
+        scale: true,
+        splitLine: {
+          lineStyle: { type: 'dashed', color: '#e4e4e7' }
+        },
+        axisLabel: { color: '#a1a1aa', fontSize: 10 }
+      },
+      series: [
+        {
+          name: activeChannel.name,
+          type: 'line',
+          data: activeChannel.history.map(item => item.value),
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 6,
+          itemStyle: { color: '#2563eb', borderColor: '#fff', borderWidth: 2 },
+          lineStyle: { color: '#2563eb', width: 2 },
+          animation: true,
+          animationDurationUpdate: 500,
+          animationEasingUpdate: 'linear',
+          markLine: markLines.length > 0 ? {
+            symbol: ['none', 'none'],
+            data: markLines
+          } : undefined
+        }
+      ]
+    };
+  }, [activeChannel]);
 
   return (
     <div className="bg-white rounded-sm border border-zinc-200 p-4 flex flex-col w-full h-[260px] shrink-0">
@@ -47,58 +120,13 @@ export function TrendChart({
         </div>
       ) : (
         <div className="flex-1 min-h-[180px] w-full relative">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={activeChannel.history} margin={{ top: 20, right: 10, bottom: 0, left: -20 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
-            <XAxis 
-              dataKey="time" 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fontSize: 10, fill: '#a1a1aa' }} 
-              dy={10}
-            />
-            <YAxis 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fontSize: 10, fill: '#a1a1aa' }}
-              domain={['auto', 'auto']}
-            />
-            <Tooltip 
-              contentStyle={{ borderRadius: '8px', border: '1px solid #e4e4e7', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-              itemStyle={{ color: '#27272a', fontSize: '12px', fontWeight: 500 }}
-              labelStyle={{ color: '#71717a', fontSize: '11px', marginBottom: '4px' }}
-            />
-            {activeChannel.warningThreshold && (
-              <ReferenceLine y={activeChannel.warningThreshold} stroke="#d97706" strokeDasharray="3 3" />
-            )}
-            {activeChannel.errorThreshold && (
-              <ReferenceLine y={activeChannel.errorThreshold} stroke="#dc2626" strokeDasharray="3 3">
-              </ReferenceLine>
-            )}
-            <Line 
-              type="monotone" 
-              dataKey="value" 
-              stroke="#2563eb" 
-              strokeWidth={2}
-              dot={{ r: 4, fill: '#fff', strokeWidth: 2, stroke: '#2563eb' }}
-              activeDot={{ r: 6, fill: '#2563eb', stroke: '#fff', strokeWidth: 2 }}
-              name={activeChannel.name}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-        
-        {/* Render threshold labels absolutely to position them over the chart */}
-        {activeChannel.warningThreshold && (
-             <div className="absolute top-0 right-2 text-[10px] text-amber-600 font-medium bg-amber-50/80 px-2 py-0.5 rounded backdrop-blur">
-               预警阈值 {activeChannel.warningThreshold}
-             </div>
-        )}
-        {activeChannel.errorThreshold && (
-             <div className="absolute top-6 right-2 text-[10px] text-red-600 font-medium bg-red-50/80 px-2 py-0.5 rounded backdrop-blur">
-               报警阈值 {activeChannel.errorThreshold}
-             </div>
-        )}
-      </div>
+          <ReactECharts 
+            option={option} 
+            style={{ height: '100%', width: '100%' }} 
+            notMerge={false}
+            lazyUpdate={true}
+          />
+        </div>
       )}
     </div>
   );

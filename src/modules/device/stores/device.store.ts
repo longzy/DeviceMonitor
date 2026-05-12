@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { DeviceData } from '../../../shared/types';
 import { DeviceService } from '../services/device.service';
+import { DeviceWebSocketService } from '../services/device-websocket.service';
 
 interface DeviceState {
   devices: DeviceData[];
@@ -9,6 +10,8 @@ interface DeviceState {
   fetchDevices: () => Promise<void>;
   setActiveDevice: (id: string) => void;
   updateDevice: (device: DeviceData) => void;
+  startRealTimeUpdates: () => void;
+  stopRealTimeUpdates: () => void;
 }
 
 export const useDeviceStore = create<DeviceState>((set) => ({
@@ -32,5 +35,14 @@ export const useDeviceStore = create<DeviceState>((set) => ({
   setActiveDevice: (id) => set({ activeDeviceId: id }),
   updateDevice: (updated) => set((state) => ({
     devices: state.devices.map(d => d.id === updated.id ? updated : d)
-  }))
+  })),
+  startRealTimeUpdates: () => {
+    DeviceWebSocketService.connect();
+    DeviceWebSocketService.subscribe((devices) => {
+      set({ devices });
+    });
+  },
+  stopRealTimeUpdates: () => {
+    DeviceWebSocketService.disconnect();
+  }
 }));

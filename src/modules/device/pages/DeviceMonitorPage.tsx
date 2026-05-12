@@ -8,10 +8,17 @@ import { DeviceData, SensorPoint } from '@/src/shared/types';
 import { useDeviceStore } from '../stores/device.store';
 
 export function DeviceMonitorPage() {
-  const { devices, activeDeviceId, setActiveDevice } = useDeviceStore();
+  const { devices, activeDeviceId, setActiveDevice, startRealTimeUpdates, stopRealTimeUpdates } = useDeviceStore();
   const device = devices.find(d => d.id === activeDeviceId) || devices[0];
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+
+  useEffect(() => {
+    startRealTimeUpdates();
+    return () => {
+      stopRealTimeUpdates();
+    };
+  }, [startRealTimeUpdates, stopRealTimeUpdates]);
 
   useEffect(() => {
     if (selectedSensorId && (!device || !device.sensors.find(s => s.id === selectedSensorId))) {

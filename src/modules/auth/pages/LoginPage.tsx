@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Factory, Lock, User, ArrowRight, Activity } from 'lucide-react';
+import md5 from 'md5';
 import { cn } from '@/src/shared/utils/utils';
 import { useAuthStore } from '../stores/auth.store';
 
@@ -14,6 +15,8 @@ export function Login() {
     // Dummy login: proceed as long as there is input
     if (username && password) {
       setIsLoading(true);
+      const encryptedPassword = md5(password);
+      console.log('Login attempt with username:', username, 'md5 password:', encryptedPassword);
       setTimeout(() => {
         login();
       }, 800);

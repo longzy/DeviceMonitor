@@ -1,19 +1,25 @@
 import React from 'react';
-import { SensorPoint } from '@/src/shared/types';
+import { SensorPoint, DeviceData } from '@/src/shared/types';
 import { GaugeChart } from './GaugeChart';
 import { cn } from '@/src/shared/utils/utils';
 import { ShieldAlert, Info } from 'lucide-react';
+import { VitalCard } from './VitalCard';
 
 export function SensorMetricsPanel({ 
+  device,
   sensor,
   activeChannelId
 }: { 
+  device: DeviceData;
   sensor: SensorPoint | null;
   activeChannelId: string | null;
 }) {
+  const spindleVital = device.vitals.find(v => v.name === '主轴转速');
+
   if (!sensor || !activeChannelId) {
     return (
       <div className="w-[360px] shrink-0 flex flex-col gap-4">
+        {spindleVital && <VitalCard vital={spindleVital} />}
         <div className="bg-white rounded-sm border border-zinc-200 p-5 min-h-[294px] flex flex-col">
           <div className="flex items-start justify-between mb-6 border-b border-zinc-100 pb-4 border-dashed">
             <div>
@@ -38,6 +44,7 @@ export function SensorMetricsPanel({
 
   return (
     <div className="w-[360px] shrink-0 flex flex-col gap-4">
+      {spindleVital && <VitalCard vital={spindleVital} />}
       {/* Primary Channel Detail */}
       <div className="bg-white rounded-sm border border-zinc-200 p-5">
         <div className="flex items-start justify-between mb-6">

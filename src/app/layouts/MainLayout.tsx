@@ -7,7 +7,8 @@ import { useDeviceStore } from '@/src/modules/device/stores/device.store';
 
 export function MainLayout() {
   const location = useLocation();
-  const activeMenu = location.pathname.substring(1) || 'monitor';
+  let activeMenu = location.pathname.substring(1) || 'line';
+  
   const { logout } = useAuthStore();
   const { devices, activeDeviceId } = useDeviceStore();
   const activeDevice = devices.find(d => d.id === activeDeviceId) || devices[0];

@@ -6,6 +6,8 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
+import { ProductionLinePage } from '@/src/modules/facility/pages/ProductionLinePage';
+import { WorkshopDevicesPage } from '@/src/modules/facility/pages/WorkshopDevicesPage';
 import { DeviceMonitorPage } from '@/src/modules/device/pages/DeviceMonitorPage';
 import { SensorManagementPage } from '@/src/modules/sensor/pages/SensorManagementPage';
 import { AlarmManagementPage } from '@/src/modules/alarm/pages/AlarmManagementPage';
@@ -38,11 +40,13 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<MainLayout />}>
-          <Route index element={<Navigate to="/monitor" replace />} />
+          <Route index element={<Navigate to="/line" replace />} />
+          <Route path="line" element={<ProductionLinePage />} />
+          <Route path="workshop-devices" element={<WorkshopDevicesPage />} />
           <Route path="monitor" element={<DeviceMonitorPage />} />
           <Route path="alarms" element={<AlarmManagementPage />} />
           <Route path="sensors" element={<SensorManagementPage />} />
-          <Route path="*" element={<Navigate to="/monitor" replace />} />
+          <Route path="*" element={<Navigate to="/line" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

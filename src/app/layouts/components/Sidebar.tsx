@@ -1,4 +1,4 @@
-import { MonitorDot, Factory, MapPin, Bell } from 'lucide-react';
+import { MonitorDot, Factory, MapPin, Bell, Component, GitMerge } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/src/shared/utils/utils';
 
@@ -9,6 +9,8 @@ export function Sidebar({
 }) {
   const navigate = useNavigate();
   const menus = [
+    { id: 'line', icon: <Factory className="w-5 h-5" />, label: '产线总览' },
+    { id: 'workshop-devices', icon: <Component className="w-5 h-5" />, label: '车间总览' },
     { id: 'monitor', icon: <MonitorDot className="w-5 h-5" />, label: '设备监控' },
     { id: 'alarms', icon: <Bell className="w-5 h-5" />, label: '告警管理' },
     { id: 'sensors', icon: <MapPin className="w-5 h-5" />, label: '测点管理' },

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { RefreshCw, Clock, LogOut, User } from 'lucide-react';
+import { RefreshCw, Clock, LogOut, User, Home, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export function TopHeader({ 
   deviceName,
@@ -10,6 +11,7 @@ export function TopHeader({
   activeMenu: string;
   onLogout: () => void;
 }) {
+  const navigate = useNavigate();
   // Use a fixed time for demo 
   const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
   const [showDropdown, setShowDropdown] = useState(false);
@@ -37,12 +39,28 @@ export function TopHeader({
         <h1 className="text-base font-semibold text-zinc-800">设备健康监控平台</h1>
         <div className="w-px h-4 bg-zinc-300 mx-1" />
         <div className="flex items-center text-sm">
-          <span className="text-zinc-500">{menuMap[activeMenu] || '设备监控'}</span>
-          {activeMenu === 'monitor' && (
-            <>
-              <span className="mx-2 text-zinc-300">/</span>
+          {activeMenu === 'monitor' ? (
+            <div className="flex items-center gap-2 text-zinc-500">
+              <button onClick={() => navigate('/line')} className="hover:text-zinc-900 flex items-center gap-1 transition-colors">
+                <Home className="w-3.5 h-3.5" /> 产线总览
+              </button>
+              <ChevronRight className="w-3.5 h-3.5" />
+              <button onClick={() => navigate('/workshop-devices')} className="hover:text-zinc-900 transition-colors">
+                车间设备总览
+              </button>
+              <ChevronRight className="w-3.5 h-3.5" />
               <span className="text-blue-600 font-medium">{deviceName}</span>
-            </>
+            </div>
+          ) : activeMenu === 'workshop-devices' ? (
+            <div className="flex items-center gap-2 text-zinc-500">
+              <button onClick={() => navigate('/line')} className="hover:text-zinc-900 flex items-center gap-1 transition-colors">
+                <Home className="w-3.5 h-3.5" /> 产线总览
+              </button>
+              <ChevronRight className="w-3.5 h-3.5" />
+              <span className="text-blue-600 font-medium">车间设备总览</span>
+            </div>
+          ) : (
+            <span className="text-zinc-500">{menuMap[activeMenu] || '产线总览'}</span>
           )}
         </div>
       </div>

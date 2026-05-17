@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Server, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { Server, ChevronDown, CheckCircle2, ChevronRight, Home } from 'lucide-react';
 import { DeviceData } from '@/src/shared/types';
+import { useNavigate } from 'react-router-dom';
 
 export function DeviceHeader({ 
   device, 
@@ -13,6 +14,7 @@ export function DeviceHeader({
 }) {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -28,8 +30,9 @@ export function DeviceHeader({
   }, []);
 
   return (
-    <div className="bg-white rounded-sm border border-zinc-200 p-4 flex items-center justify-between z-10 shrink-0">
-      <div className="flex items-center gap-4 relative" ref={dropdownRef}>
+    <div className="flex flex-col gap-2 shrink-0">
+      <div className="bg-white rounded-sm border border-zinc-200 p-4 flex items-center justify-between z-10 shrink-0">
+        <div className="flex items-center gap-4 relative" ref={dropdownRef}>
         <div className="w-12 h-12 flex items-center justify-center bg-zinc-50 border border-zinc-200 rounded-lg text-zinc-500">
           <Server className="w-6 h-6" />
         </div>
@@ -113,6 +116,7 @@ export function DeviceHeader({
           <span className="text-xs text-zinc-500 mb-1">责任班组</span>
           <span className="text-sm font-semibold text-zinc-800">{device.team}</span>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ export const VitalCard: React.FC<{ vital: DeviceVital }> = ({ vital }) => {
   const percent = Math.min(100, Math.max(0, ((vital.value - vital.min) / (vital.max - vital.min)) * 100));
   
   return (
-    <div className="bg-white rounded-sm border border-zinc-200 p-4 flex flex-col gap-3 min-w-[180px] flex-1 hover:border-zinc-300 transition-colors">
+    <div className="bg-white rounded-sm border border-zinc-200 p-4 flex flex-col gap-3 min-w-[180px] shrink-0 hover:border-zinc-300 transition-colors">
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${Bgs[vital.iconType] || 'bg-zinc-50 border-zinc-100'}`}>
           {Icons[vital.iconType] || <Activity className="w-4 h-4 text-zinc-600" />}

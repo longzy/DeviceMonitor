@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { DeviceHeader } from '../components/DeviceHeader';
-import { VitalCard } from '../components/VitalCard';
 import { DeviceVisualizer } from '../components/DeviceVisualizer';
 import { SensorMetricsPanel } from '../components/SensorMetricsPanel';
 import { TrendChart } from '../components/TrendChart';
 import { DeviceData, SensorPoint } from '@/src/shared/types';
 import { useDeviceStore } from '../stores/device.store';
+import { ChevronRight, Home } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export function DeviceMonitorPage() {
   const { devices, activeDeviceId, setActiveDevice, startRealTimeUpdates, stopRealTimeUpdates } = useDeviceStore();
   const device = devices.find(d => d.id === activeDeviceId) || devices[0];
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     startRealTimeUpdates();
@@ -76,12 +78,6 @@ export function DeviceMonitorPage() {
         devices={devices}
         onSwitchDevice={setActiveDevice}
       />
-      
-      <div className="flex gap-4 overflow-x-auto pb-1 shrink-0 scrollbar-hide">
-         {device.vitals.map(vital => (
-           <VitalCard key={vital.id} vital={vital} />
-         ))}
-      </div>
 
       <div className="flex gap-4 flex-1">
          <div className="flex flex-col gap-4 flex-1">
@@ -99,6 +95,7 @@ export function DeviceMonitorPage() {
            />
          </div>
          <SensorMetricsPanel 
+           device={device}
            sensor={activeSensor} 
            activeChannelId={activeChannelId} 
          />

@@ -56,8 +56,7 @@ export function ProductionLineOverlayView({ lines }: ProductionLineOverlayViewPr
             <div className={cn(
               "px-4 py-1.5 rounded border border-white/20 flex items-center justify-center transition-transform duration-300 gap-2 backdrop-blur-md",
               hoveredMarker === marker.id ? "scale-105" : "scale-100",
-              marker.status === 'error' ? "bg-blue-600/90 text-white" : // even errors have a base blue card in the image
-              marker.color ? marker.color + " text-white" : "bg-blue-600/90 text-white"
+              marker.status === 'error' ? "bg-blue-600/90 text-white" : "bg-blue-600/90 text-white"
             )}>
               <span className="font-medium text-sm whitespace-nowrap">{marker.name}</span>
               {(marker.status === 'error' || marker.status === 'warning') && (
